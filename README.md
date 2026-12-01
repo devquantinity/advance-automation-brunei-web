@@ -63,7 +63,8 @@ The pages are generated files: a manual edit is overwritten by the next build. C
 | `/contact` | hero-v12 · contact-v1 · contact-v2 (contact) |
 | `404.html` | utility page (404) |
 
-Navigation bar and footer are the template's, with the live site's menu and contact details.
+Navigation bar and footer are the template's, with the live site's menu and contact details. The bar is the template's
+white version (the one on its 404 page) on every page.
 
 ## Changes to the template's own files
 

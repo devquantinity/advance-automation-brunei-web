@@ -1,4 +1,5 @@
 """Navigation, footer and the inner-page banner (all taken from the template, filled with the live site's menu and details)."""
+import datetime
 from core import *
 
 COMPANY = 'Advance Automation Sdn Bhd'
@@ -17,7 +18,9 @@ LOGO_WIDE = ('images/aab/aab-logo-wide.svg', 2039, 367)
 LOGO_FULL = ('images/aab/aab-logo.svg', 1391, 678)
 HOURS = [('Monday to Thursday', ['8:00am - 4:00pm']), ('Friday', ['8:00am - 12:00pm', '2:00pm - 4:00pm']), ('Saturday and Sunday, PH', ['Closed'])]
 # address unit B8 added and closing time 4pm (was 5pm) at the client's request (18 Nov 2026)
-COPYRIGHT = 'Copyright © 2011 - 2025 Advance Automation Sdn Bhd. All Rights Reserved.'
+# the year between the two parts is the current one: the pages carry the year they were built in and js/aab.js puts in
+# the visitor's current year, so the line stays right after New Year without a rebuild
+COPYRIGHT = ('Copyright © 2011 - ', ' Advance Automation Sdn Bhd. All Rights Reserved.')
 CREDIT = ('Site developed &amp; maintained by ', 'Gotka Technologies', 'https://gotka.com/clients/aff.php?aff=18', 'Gotka Technologies - We Bring your business online')
 
 # the live site's menu (labels exactly as there)
@@ -70,7 +73,7 @@ def nav(active, variant_page='contact.html'):
         set_text(dd.select_one('.fda-menu-wrap .fda-menu-text'), label)
         box = dd.select_one('.fda-nav-mega-menu-list-box-wrapper')
         box.clear()
-        entries = [(label, href)] + [(lab, f'/products-and-services/{slug}') for slug, lab in CATEGORIES]
+        entries = [('All ' + label, href)] + [(lab, f'/products-and-services/{slug}') for slug, lab in CATEGORIES]
         for i, (lab, h) in enumerate(entries):
             a = clone(link_protos[i % len(link_protos)])
             a['href'] = h
@@ -102,7 +105,23 @@ def nav(active, variant_page='contact.html'):
     else:
         if brand.has_attr('aria-current'): del brand['aria-current']
         brand['class'] = [c for c in brand.get('class', []) if c != 'w--current']
+    _white_variant(n)
     return n
+
+
+NAV_WHITE = 'w-variant-b9ed793d-4a21-fd86-2602-55b78f9ddcdd'      # the template's white navigation bar ("black" variant)
+NAV_WHITE_PARTS = ['.fda-menu-text.fda-change', '.fda-icon-color', '.fda-nav-button-white', '.fda-nav-button-black',
+                   '.fda-nav-menu-button-line', '.fda-navbar-color']
+
+
+def _white_variant(n):
+    """Mark the bar up as the template's white version, exactly as on the template's 404 page: dark menu text, arrows and
+    menu icon, the black "Get in touch" button.  css/aab.css keeps the bar white also at the top of the page."""
+    n['data-wf--fda-nav--variant'] = 'black'
+    for el in [n] + n.select(', '.join(NAV_WHITE_PARTS)):
+        if NAV_WHITE not in el.get('class', []):
+            cls = el.get('class', [])
+            el['class'] = cls[:1] + [NAV_WHITE] + cls[1:]
 
 
 def footer(active=None):
@@ -146,7 +165,8 @@ def footer(active=None):
     set_html(addr.select('div')[1], '<br />'.join(esc(x) for x in ADDRESS))
     # bottom row: copyright + credit (as on the live site); the template's utility links are removed
     bottom = f.select_one('.fda-footer-bottom-wrapper')
-    set_html(bottom, f'<div>{esc(COPYRIGHT)} {CREDIT[0]}<a class="fda-text-color-white aab-credit-link" href="{CREDIT[2]}" target="_blank" rel="noopener" title="{CREDIT[3]}">{CREDIT[1]}</a></div>')
+    year = f'<span class="aab-year">{datetime.date.today().year}</span>'
+    set_html(bottom, f'<div>{esc(COPYRIGHT[0])}{year}{esc(COPYRIGHT[1])} {CREDIT[0]}<a class="fda-text-color-white aab-credit-link" href="{CREDIT[2]}" target="_blank" rel="noopener" title="{CREDIT[3]}">{CREDIT[1]}</a></div>')
     util = f.select_one('.fda-utility-wrapper')
     if util is not None: util.decompose()
     return f

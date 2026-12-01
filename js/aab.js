@@ -1,10 +1,19 @@
 /* Advance Automation - the site's own script (the template's scripts are untouched apart from the note at the top of
-   site.schunk.ef3d838b12b5ed87.js).
+   site.schunk.ef3d838b12b5ed87.js).  Loaded on every page.
+
+   Footer: the copyright year ("2011 - <year>") is the visitor's current year, so it moves on by itself at New Year
+   (the page carries the year it was built in, for the moment before this runs).
 
    Home, "Our services": the six cards show their picture and open one by one while the page scrolls.  A card opens
    (picture fades out, plus turns into a minus - css/aab.css, .aab-open) once its middle has scrolled above a line on
    the screen.  In a row the line is a little higher for each next card, so a row opens left to right and then the next
    row follows; on a phone every card is its own row.  Scrolling back up closes them again in reverse order. */
+(function () {
+    var year = String(new Date().getFullYear());
+    var spans = document.querySelectorAll('.aab-year');
+    for (var i = 0; i < spans.length; i++) spans[i].textContent = year;
+})();
+
 (function () {
     var cards = Array.prototype.slice.call(document.querySelectorAll('.fda-solutions-v4-item'));
     if (!cards.length) return;

@@ -3,8 +3,9 @@
  * Loaded after the template stylesheet on every page; keep AAB-specific styling here.
  */
 
-/* Logo: the AAB logo is full colour on white, so it sits on a white chip to stay readable on the dark nav and footer.
-   The bar uses the wide arrangement (mark left, Jawi / Malay / English names right), the footer the stacked one. */
+/* Logo: the AAB logo is full colour on white.  The navigation bar is white (below), so the logo sits on it directly; in
+   the dark footer it sits on a white chip.  The bar uses the wide arrangement (mark left, Jawi / Malay / English names
+   right), the footer the stacked one. */
 .fda-brand {
   max-width: none;
 }
@@ -13,10 +14,14 @@
   display: block;
   width: auto;
   height: 40px;
-  padding: 6px 10px;
-  background-color: #fff;
-  border-radius: 10px;
+  padding: 0;
   box-sizing: content-box;
+}
+
+/* Navigation bar: the template's white version (see nav() in _build/shared.py), white also at the top of the page,
+   where the template lets the page show through until it is scrolled. */
+.fda-navbar {
+  background-color: var(--_colors---white);
 }
 
 .aab-footer-logo {
@@ -33,7 +38,6 @@
 @media screen and (max-width: 991px) {
   .fda-nav-logo.aab-logo {
     height: 36px;
-    padding: 5px 9px;
   }
 }
 
@@ -72,6 +76,30 @@
   }
 }
 
+/* Phone and tablet menu: the "Products and Services" list reads as a sub-menu - finger-sized rows, set in under a thin
+   line - with some air before the next menu item. */
+@media screen and (max-width: 991px) {
+  .fda-nav-dropdown-singel-list.w--open {
+    padding: 0.25rem 0 0.75rem;
+  }
+
+  .fda-nav-dropdown-singel-list .fda-nav-mega-menu-list-box-wrapper {
+    grid-row-gap: 0;
+    margin-left: 0.25rem;
+    padding-left: 1rem;
+    border-left: 2px solid #0000001a;
+  }
+
+  .fda-nav-dropdown-singel-list .fda-nav-link-wrapper {
+    display: flex;
+    min-height: 44px;
+  }
+
+  .fda-nav-dropdown-singel-list .fda-nav-dropdown-link {
+    line-height: 1.3;
+  }
+}
+
 /* Mobile menu: with seven entries under "Products and Services" the open panel can be taller than a small screen,
    so it scrolls inside the screen instead of being cut off. */
 @media screen and (max-width: 991px) {
@@ -90,7 +118,6 @@
 
   .fda-nav-logo.aab-logo {
     height: 36px;
-    padding: 5px 9px;
   }
 }
 
@@ -102,7 +129,6 @@
 
   .fda-nav-logo.aab-logo {
     height: 32px;
-    padding: 5px 8px;
   }
 }
 
@@ -115,7 +141,6 @@
 @media screen and (max-width: 479px) {
   .fda-nav-logo.aab-logo {
     height: 30px;
-    padding: 4px 8px;
   }
 
   .aab-footer-logo {
