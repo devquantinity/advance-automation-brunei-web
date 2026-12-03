@@ -3,6 +3,57 @@
  * Loaded after the template stylesheet on every page; keep AAB-specific styling here.
  */
 
+/* Web font: Source Sans 3, served from fonts/ (one variable file for all weights, SIL Open Font License; it used to
+   come from Google through a loader script the page had to wait for).  Text shows at once in the fallback font and
+   changes to Source Sans 3 when the file is in.  "Source Sans 3 Fallback" is Arial set to the same proportions, so
+   the lines do not move when it changes. */
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("../fonts/source-sans-3-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("../fonts/source-sans-3-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Source Sans 3 Fallback";
+  src: local("Arial");
+  size-adjust: 94.16%;
+  ascent-override: 108.75%;
+  descent-override: 42.48%;
+  line-gap-override: 0%;
+}
+
+:root,
+body {
+  --_typography---font-family--font-family: "Source Sans 3", "Source Sans 3 Fallback", sans-serif;
+  font-family: "Source Sans 3", "Source Sans 3 Fallback", sans-serif;
+}
+
+/* Home, hero: the still picture of the film (its first frame).  Phones get the middle of it, which is all they show;
+   the film itself is fetched by js/aab.js once the page has loaded, on screens from 768px up. */
+.w-background-video > video.aab-hero-film {
+  background-image: url("../images/aab/hero-poster-phone.webp");
+}
+
+@media screen and (min-width: 768px) {
+  .w-background-video > video.aab-hero-film {
+    background-image: url("../images/aab/hero-poster.webp");
+  }
+}
+
 /* Logo: the AAB logo is full colour on white.  The navigation bar is white (below), so the logo sits on it directly; in
    the dark footer it sits on a white chip.  The bar uses the wide arrangement (mark left, Jawi / Malay / English names
    right), the footer the stacked one. */
@@ -226,7 +277,10 @@
   margin-top: 3.75rem;
 }
 
-.aab-richtext h4 {
+/* h3.fda-text-style-h4: a heading of the fourth level in the copy that stands right under the article's h2.  It is
+   written as h3 so that no level is skipped, and looks and stands like an h4 (_build/richtext.py). */
+.aab-richtext h4,
+.aab-richtext h3.fda-text-style-h4 {
   margin-top: 2.5rem;
 }
 
@@ -234,8 +288,14 @@
 .aab-richtext h2 + h4,
 .aab-richtext h3 + h4,
 .aab-richtext h3 + h3,
-.aab-richtext h4 + h4 {
+.aab-richtext h4 + h4,
+.aab-richtext h2 + h3.fda-text-style-h4,
+.aab-richtext h3 + h3.fda-text-style-h4 {
   margin-top: 1.25rem;
+}
+
+.aab-richtext h3.fda-text-style-h4 + h3:not(.fda-text-style-h4) {
+  margin-top: 3.75rem;
 }
 
 .aab-richtext ul,
@@ -363,8 +423,13 @@
     margin-top: 2.5rem;
   }
 
-  .aab-richtext h4 {
+  .aab-richtext h4,
+  .aab-richtext h3.fda-text-style-h4 {
     margin-top: 1.75rem;
+  }
+
+  .aab-richtext h3.fda-text-style-h4 + h3:not(.fda-text-style-h4) {
+    margin-top: 2.5rem;
   }
 
   .aab-richtext figure,
@@ -486,6 +551,29 @@ img.aab-contain {
    Template sections that carry a different number of items than in the template
    --------------------------------------------------------------------------------------------------------- */
 
+/* Five boxes take their width from the pictures inside them, up to a limit (the small picture in the banner of an
+   article, the picture of a news card, the third news card of the home page, the picture of a card on "Products
+   and Services", and the whole list of news cards on "News and Events").  They get the full width they are allowed,
+   so their size no longer depends on which file of a picture a browser loads (images/webp/ holds each picture in
+   several widths).  Every picture of the site is wider than these limits, so nothing changes; a picture narrower
+   than its box would now fill it instead of leaving a gap. */
+.fda-blog-author-image-box,
+.fda-blog-v1-item-image,
+.fda-blog-v2-right-image,
+.fda-support-v1-item-image,
+.fda-blog-v1-main > .w-dyn-list {
+  width: 100%;
+}
+
+/* Home, "What we do" list beside the four pictures: the template gives the two columns at least 290px, which is more
+   than a screen narrower than 320px has (a folded Galaxy Fold: 280px) - the page could then be pushed sideways.
+   There the column takes the width that is there. */
+@media screen and (max-width: 319px) {
+  .fda-about-v6-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Home, "Our services": six cards, so three per row (the template grid has four columns for its four cards). */
 @media screen and (min-width: 992px) {
   .fda-solutions-v4-content.aab-cols-3 {
@@ -531,6 +619,31 @@ img.aab-contain {
 .fda-about-v3-left.aab-cover img {
   position: absolute;
   inset: 0;
+}
+
+/* About, the dark band "We are the leader ...": the template's background picture (3840 x 1828, 392 KB) in three
+   lighter files, each holding the part of the picture that can be seen at that width (see background_assets() in
+   _build/perf.py).  Same gradient, position and size as in the template's rule. */
+.fda-expertise-v2 {
+  background-image: linear-gradient(#000000ba, #fff0), url("../images/aab/expertise-bg.webp");
+}
+
+@media screen and (max-width: 767px) {
+  .fda-expertise-v2 {
+    background-image: linear-gradient(#000000ba, #fff0), url("../images/aab/expertise-bg-phone.webp");
+  }
+}
+
+@media screen and (min-width: 1440px) {
+  .fda-expertise-v2 {
+    background-image: linear-gradient(#000000ba, #fff0), url("../images/aab/expertise-bg-wide.webp");
+  }
+}
+
+/* The band is far down the page: its picture is fetched when the band comes near the screen (js/aab.js then gives
+   it .aab-seen).  A browser without scripts shows the picture from the start. */
+.w-mod-js .fda-expertise-v2:not(.aab-seen) {
+  background-image: linear-gradient(#000000ba, #fff0);
 }
 
 /* About us: the six product and service cards run over two rows, and their texts differ in length:

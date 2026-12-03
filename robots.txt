@@ -2,3 +2,5 @@ User-agent: *
 Disallow: /_template/
 Disallow: /_build/
 Disallow: /source-site/
+
+Sitemap: https://advanceautomationbrunei.com/sitemap.xml

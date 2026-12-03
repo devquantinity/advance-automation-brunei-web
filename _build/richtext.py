@@ -30,12 +30,22 @@ def _list(b):
     return ''.join(out)
 
 
-def render(blocks):
+def render(blocks, above=2):
+    """above: the level of the heading the text stands under (the article's h2).
+    The copy does not always keep the order of headings (an h4 right under the h2).  Such a heading is written one
+    step below the heading it stands under - which is what its place in the text says - and keeps the look of its
+    level in the copy through the template's class for that (fda-text-style-h4; margins: css/aab.css)."""
     out = []
+    under = [(above, above)]                # (level in the copy, level written) of the headings the next one stands under
     for b in blocks:
         t = b['t']
         if t == 'h':
-            out.append(f'<h{b["lvl"]}>{b["html"]}</h{b["lvl"]}>')
+            while len(under) > 1 and under[-1][0] >= b['lvl']:
+                under.pop()
+            lvl = min(b['lvl'], under[-1][1] + 1)
+            under.append((b['lvl'], lvl))
+            look = f' class="fda-text-style-h{b["lvl"]}"' if lvl != b['lvl'] else ''
+            out.append(f'<h{lvl}{look}>{b["html"]}</h{lvl}>')
         elif t == 'p':
             out.append(f'<p>{b["html"]}</p>')
         elif t in ('ul', 'ol'):

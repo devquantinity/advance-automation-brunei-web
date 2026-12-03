@@ -5,6 +5,7 @@ import shared as S
 import site_data as D
 import aabcontent as A
 import richtext as RT
+import perf
 
 SRC_IMG = f'{SRC}/images'
 POST = 'blog-post/advanced-systems-for-process-improvement.html'
@@ -369,6 +370,8 @@ def home_hero(slides, sub):
     head.append(span)
     head.append(NavigableString(' ' + ' '.join(words[cut + 1:])))
     set_text(card.select_one('p'), sub['card_para'])
+    # the card's picture is only shown from 992px up: fetched when it is on screen, so a phone never loads it
+    h.select_one('.fda-hero-v2-right-image img')['loading'] = 'lazy'
     # no "Watch video" control in the card: the background video simply plays.  The template's no-script fallback
     # picture for that video sat next to the control; it goes back next to the video itself, where Webflow puts it.
     play = card.select_one('.fda-hero-v2-right-bottom')
@@ -376,6 +379,7 @@ def home_hero(slides, sub):
     if fallback is not None:
         h.select_one('.fda-hero-v2.w-background-video > video').insert_after(fallback.extract())
     play.decompose()
+    perf.hero_film(h)
     return h
 
 
@@ -433,9 +437,9 @@ def client_name(lg):
     return (lg.get('alt') or '').strip() or CLIENT_NAMES.get(os.path.basename(lg['src']), '')
 
 
-def credentials_section(label, title, items, pictures=None):
+def credentials_section(label, title, items, pictures=None, alts=None):
     """Four columns over a picture, text shown on hover (template: service-two 'exterior' section).
-    pictures: template pictures for the columns one..four (the first one sets the height of the band)."""
+    pictures: template pictures for the columns one..four (the first one sets the height of the band); alts: what they show."""
     s = sec('service-two.html', 'div.fda-exterior-wrap')
     if pictures:
         for key, name in zip(('fda-one', 'fda-two', 'fda-three', 'fda-four'), pictures):
@@ -452,7 +456,7 @@ def credentials_section(label, title, items, pictures=None):
         for t in col.select('.fda-text-style-h5'): set_text(t, it['title'])
         set_text(col.select_one('.fda-exterior-big-paragraph p'), it['text'])
         for im in col.select('img'): im['alt'] = ''
-    for im in s.select('.fda-exterior-image-main img'): im['alt'] = ''
+    for k, im in enumerate(s.select('.fda-exterior-image-main img')): im['alt'] = alts[k] if alts and k < len(alts) else ''
     return s
 
 
@@ -523,8 +527,8 @@ def news_section(label, title, button, slugs):
         a = it.select_one('a')
         a['href'] = c['href']
         card_picture(a.select_one('img'), c)
-        d = a.select_one('.fda-discernibale-text div')
-        if d is not None: set_text(d, c['title'])
+        d = a.select_one('.fda-discernibale-text')
+        if d is not None: d.decompose()            # the picture's description (the title) already names the link
         set_text(it.select_one('.fda-blog-v1-publish-date').find_all('div', recursive=False)[-1], D.news_date(slug, long=True))
         t = it.select_one('.fda-text-style-h5')
         set_text(t, c['title'])
@@ -580,7 +584,7 @@ def build_home():
     intro = experts_section('About us', first, [w['paras'][0][len(first) + 2:], w['paras'][1]], w['button'],
                             [dict(h['why']['items'][0], icon=ICONS['quality']), dict(h['why']['items'][1], icon=ICONS['tech'])],
                             image_alt=S.COMPANY)
-    creds = credentials_section(S.ISO_LINE, ab['paras'][1].rstrip('.'), h['credentials'], D.CREDENTIAL_PICTURES)
+    creds = credentials_section(S.ISO_LINE, ab['paras'][1].rstrip('.'), h['credentials'], D.CREDENTIAL_PICTURES, D.CREDENTIAL_ALTS)
     certs = certificates_section(D.CERTIFICATES)
     pos = {'services1.jpg': '63% 50%', 'services3.jpg': '55% 50%'}
     cards = [{'title': x['title'], 'text': x['text'], 'href': x['href'], 'img': aab_image('services/' + os.path.basename(x['img'])), 'w': 1280, 'h': 700,
@@ -607,7 +611,7 @@ def build_home():
 
 
 # ------------------------------------------------------------------ ABOUT US
-def intro_section(label, title, note, para, button, big_image, small_image):
+def intro_section(label, title, note, para, button, big_image, small_image, small_alt=''):
     """Large picture + heading + bracket line + small picture + paragraph + button (template: about-two 'who we are')."""
     s = sec('about-two.html', 'section.fda-about-v3')
     right = s.select_one('.fda-about-v3-right')
@@ -626,8 +630,8 @@ def intro_section(label, title, note, para, button, big_image, small_image):
     use_tpl_img(left.select_one('img'), big_image, alt=title, sizes='(max-width: 767px) 100vw, 50vw')
     left['class'] = left['class'] + ['aab-cover']                      # keeps the box in the shape of the template's picture
     si = s.select_one('.fda-about-v3-right-image img')
-    if small_image.startswith('images/aab/'): img_set(si, small_image, alt='')
-    else: use_tpl_img(si, small_image, alt='', sizes='253px')
+    if small_image.startswith('images/aab/'): img_set(si, small_image, alt=small_alt)
+    else: use_tpl_img(si, small_image, alt=small_alt, sizes='253px')
     return s
 
 
@@ -665,7 +669,8 @@ def build_about():
     intro = experts_section(None, ab['sub'], [lead, ' '.join(ab['paras'])], (S.CTA_LABEL, '/contact'),
                             [dict(ab['boxes'][0], icon=ICONS['quality']), dict(ab['boxes'][1], icon=ICONS['tech'])], image_alt=S.COMPANY)
     motto = intro_section(ab['motto_title'], ab['motto'][0], S.ISO_LINE, ' '.join(ab['motto'][1:]), ('Products and Services', D.P),
-                          'Readiness-service-three', aab_image('about_us/about_us2.jpg'))      # offshore platform (template library)
+                          'Readiness-service-three', aab_image('about_us/about_us2.jpg'),     # offshore platform (template library)
+                          small_alt='Handshake across a desk')                             # the live About page's picture
     services = cards_dark_section('Products and Services', A.slides()[2]['texts'][0], ab['features'])
     stats = stats_section(None, ab['leader']['title'], ab['leader']['text'], ab['stats'])
     gap(intro, bottom=False)            # the motto block brings its own top gap
@@ -860,9 +865,13 @@ def build_contact():
     form = s2.select_one('form')
     form['name'] = 'wf-form-Contact'; form['data-name'] = 'Contact'; form['id'] = 'wf-form-Contact'; form['aria-label'] = 'Contact'
     # Without an action the template's script would post the visitor's message to webflow.com under the template's site id.
-    # Until the site has its own form handler, the form hands the message to the visitor's mail program instead
-    # (replace the three attributes below with the handler's URL / method when there is one).
-    form['action'] = 'mailto:' + S.EMAIL; form['method'] = 'post'; form['enctype'] = 'text/plain'
+    # Until the site has its own form handler, the message is handed to the visitor's mail program: js/aab.js composes
+    # it for the address in data-aab-mail when the form is sent.  (The address is not the form's action: browsers
+    # report a mailto: action as an insecure form target.)  With a handler: set its URL and method here and take
+    # data-aab-mail away.
+    form['action'] = '/contact'; form['method'] = 'get'; form['data-aab-mail'] = S.EMAIL
+    if form.has_attr('enctype'): del form['enctype']
+    form.insert_after(frag(f'<noscript><p class="fda-gap-off">Sending this form needs JavaScript. You can also write to <a href="mailto:{S.EMAIL}">{S.EMAIL}</a>.</p></noscript>')[0])
     inputs = form.select('input.fda-input')
     ta = form.select_one('textarea')
     proto = inputs[0]

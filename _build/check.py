@@ -60,7 +60,7 @@ for p in P:
             # the drawn submit button of the contact form is the only place where the template uses "#"
             if not ('fda-button-main' in (a.get('class') or []) and a.find_parent('form') is not None):
                 bad(f, f'href="#" on {" ".join(a.get("class") or [])[:60]} :: {a.get_text(" ", strip=True)[:40]}')
-        elif re.search(r'\.(png|jpe?g|webp|gif|pdf|svg)$', h, re.I):
+        elif re.search(r'\.(png|jpe?g|webp|gif|pdf|svg)$', h.split('?')[0], re.I):
             if not exists(f, h):
                 bad(f, f'missing file linked: {h}')
         elif (h.split('#')[0].rstrip('/') or '/') not in urls:

@@ -35,6 +35,7 @@ CERTIFICATES = [
 
 # Home, credentials band: plant pictures from the template library (columns one..four; the first sets the band height, 2.4:1)
 CREDENTIAL_PICTURES = ['Home-three-industrial-1', 'Service-three-banner-1', 'Passwords-bg', 'Service-one-banner-2a']
+CREDENTIAL_ALTS = ['Industrial plant at sunset', 'Refinery lit up at dusk', 'Cooling towers of a power plant', 'Chimneys of an industrial plant']   # what they show
 
 NEWS_GRAPHICS = {'25-awarded-aiti-license'}      # news pictures that are a logo on white rather than a photograph
 

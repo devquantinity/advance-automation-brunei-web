@@ -11,6 +11,7 @@ import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from core import *
 import richtext as RT
+import perf, pictures, seo
 
 JS_MAIN = 'js/site.schunk.ef3d838b12b5ed87.js'
 JS_NOTE = ('/* AAB: (1) the home-two hero lives on the home page, so its 10 scroll-into-view triggers were re-pointed to the home page id (...ad67). '
@@ -113,11 +114,25 @@ def main():
     for name in ('home', 'about', 'products', 'categories', 'clients', 'newslist', 'contact', 'notfound'):
         if want(name): getattr(pages, 'build_' + name)()
     pages.share_image()
+    perf.background_assets()
     n = RT.copy_images()
     prettier([f'{OUT}/{p["file"]}' for p in PAGES])
     if 'all' in todo:
         json.dump(PAGES, open(f'{HERE}/pages.json', 'w'), indent=1)
+    # the template's script without the animation data no page of this site uses (all pages count, also those not rebuilt now)
+    every = sorted({p['file'] for p in PAGES} | {p['file'] for p in json.load(open(f'{HERE}/pages.json'))})
+    js, kept, total, kept_lists, lists, before, after = perf.trim_animation_data(every)
     print(f'{len(PAGES)} pages written, {n} pictures copied to images/aab/' + (', interaction script patched' if patched else ''))
+    print(f'{js}: {kept} of {total} animation triggers and {kept_lists} of {lists} animations kept, {before // 1024} KB -> {after // 1024} KB')
+    sheets, css_before, css_min, css_max = perf.styles(every)
+    print(f'{sheets} style sheets css/site.<hash>.css, one for each kind of page: {css_before // 1024} KB -> {css_min // 1024} to {css_max // 1024} KB')
+    gone = pictures.tidy(every) if 'all' in todo else 0
+    if 'all' in todo:
+        print(f'sitemap.xml: {seo.sitemap(json.load(open(f"{HERE}/pages.json")))} pages')
+    print(pictures.report() + (f', {gone} no longer used removed' if gone else ''))
+    if pictures.UNMEASURED:
+        print(f'{len(pictures.UNMEASURED)} pictures are not in pictures.json (converted, not resized - run "node _build/measure.cjs" and build again):')
+        for key in sorted(pictures.UNMEASURED): print('   ' + key.split('|')[0])
     missing = sorted(set(pages.A.MISSING_IMAGES))
     if missing:
         print(f'{len(missing)} pictures referenced by the live pages do not exist on the live site (left out):')

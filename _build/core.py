@@ -37,6 +37,32 @@ def norm_assets(s):
     return ASSET_RE.sub(lambda m: ASSET + m.group(1) + '/', s)
 
 
+# Files whose name does not change when their content does (the site's own pictures, fonts, script): a page asks for
+# them with ?v=<fingerprint of the file>, so browsers can keep them for good (vercel.json) and still get a new file at once.
+UNNAMED = re.compile(r'@@/((?:images/aab/|fonts/|videos/aab-)[^"\'\s),?]*|js/aab\.js)(?=["\'\s),]|$)')
+_fingerprints = {}
+
+
+def fingerprint(path):
+    """The first 8 hex digits of the SHA-1 of a site file ('' if there is no such file).  A picture that is still to
+    be copied from source-site/ (richtext.copy_images) is read there."""
+    if path not in _fingerprints:
+        import hashlib
+        import richtext
+        f = f'{OUT}/{path}'
+        if not os.path.isfile(f):
+            f = richtext.COPIED.get(path, f)
+        _fingerprints[path] = hashlib.sha1(open(f, 'rb').read()).hexdigest()[:8] if os.path.isfile(f) else ''
+    return _fingerprints[path]
+
+
+def with_fingerprints(doc):
+    def add(m):
+        v = fingerprint(m.group(1))
+        return m.group(0) + ('?v=' + v if v else '')
+    return UNNAMED.sub(add, doc)
+
+
 def sec(page, selector, index=0):
     """A fresh copy of one element of a template page, with asset paths normalised."""
     el = tpl(page).select(selector)[index]
@@ -175,14 +201,9 @@ HEAD = '''<!doctype html>
 <meta content="summary_large_image" name="twitter:card" />
 <meta content="width=device-width, initial-scale=1" name="viewport" />
 <link href="{canonical}" rel="canonical" />
-<link href="@@/css/veltom.shared.7640c260e.css" rel="stylesheet" type="text/css" />
-<link href="@@/css/aab.css" rel="stylesheet" type="text/css" />
-<link href="https://fonts.googleapis.com" rel="preconnect" />
-<link crossorigin="anonymous" href="https://fonts.gstatic.com" rel="preconnect" />
-<script src="https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js" type="text/javascript"></script>
-<script type="text/javascript">
-WebFont.load({{ google: {{ families: ["Source Sans 3:300,400,500,600,700"] }} }});
-</script>
+{first}
+<link href="@@/css/site.__HASH__.css" rel="stylesheet" type="text/css" />
+{later}
 <script type="text/javascript">
 !(function (o, c) {{
 var n = c.documentElement, t = " w-mod-";
@@ -195,13 +216,10 @@ var n = c.documentElement, t = " w-mod-";
 '''
 
 CHUNKS = {'base': 'site.19f039a5.7eb409ed3c628be4.js', 'forms': 'site.5cf30428.626258d0ccb0826f.js', 'tabs': 'site.bc1050cb.20fb869f3418002f.js'}
-FOOT = '''<script src="@@/js/jquery-3.5.1.min.dc5e7f18c8.js" type="text/javascript"></script>
-<script src="@@/js/site.schunk.36b8fb49256177c8.js" type="text/javascript"></script>
-<script src="@@/js/site.schunk.ef3d838b12b5ed87.js" type="text/javascript"></script>
-<script src="@@/js/{chunk}" type="text/javascript"></script>
+FOOT = '''{scripts}
 </body>
 </html>
-'''
+'''         # the scripts: perf.scripts() (jQuery, the template's scripts, js/aab.js - run after the first view is on screen)
 
 PAGES = []          # registry of everything written (url, file, title) for the link checker and the report
 
@@ -215,17 +233,17 @@ def clean_desc(s, limit=158):
 
 
 def write_page(url, title, desc, body_nodes, wf_page, chunk='base', og_image=None, og_type='website', main_class=None, main=True, nav=None, footer=None, raw_doc_title=None,
-               body_class=None, before_nav=None, scripts=None):
+               body_class=None, before_nav=None, scripts=None, head_extra=None):
     """url = path as on the live site ('/' or '/about-us').  Pages are written as <url>/index.html so that the
     clean URLs work on any static host without rewrite rules.
     main_class / body_class / before_nav: what the template page has around its sections (only the home page has any).
-    scripts: more of this site's own scripts in js/, loaded after the template's (js/aab.js is on every page)."""
+    scripts: more of this site's own scripts in js/, loaded after the template's (js/aab.js is on every page).
+    head_extra: more lines for <head> (the page's structured data comes from seo.py by itself)."""
+    import perf, pictures, seo
     rel = 'index.html' if url == '/' else url.strip('/') + '/index.html'
     depth = 0 if url == '/' else len(url.strip('/').split('/'))
     full_title = raw_doc_title or (f'{title} - {SITE_NAME}')
-    head = HEAD.format(wf_page=wf_page, title=html.escape(full_title, quote=True), desc=html.escape(clean_desc(desc), quote=True),
-                       og_image=og_image or f'{DOMAIN}/images/aab/og-image.jpg', og_type=og_type, canonical=DOMAIN + (url if url != '/' else '/'))
-    parts = [head, f'<body class="{body_class}">\n' if body_class else '<body>\n']
+    parts = [f'<body class="{body_class}">\n' if body_class else '<body>\n']
     for n in (before_nav or []): parts.append(str(n))
     if nav is not None: parts.append(str(nav))
     if main:
@@ -235,12 +253,18 @@ def write_page(url, title, desc, body_nodes, wf_page, chunk='base', og_image=Non
     if main:
         parts.append('</main>')
     if footer is not None: parts.append(str(footer))
-    foot = FOOT.format(chunk=CHUNKS[chunk])
-    own = ''.join(f'<script src="@@/js/{name}" type="text/javascript"></script>\n' for name in ['aab.js'] + [x for x in (scripts or []) if x != 'aab.js'])
-    parts.append(foot.replace('</body>', own + '</body>', 1))
-    doc = '\n'.join(parts)
-    doc = re.sub(r'\s+aria-label="[^"]*\{Name\}[^"]*"', '', doc)       # unfilled CMS placeholder labels of the template
-    doc = norm_assets(doc)
+    own = ['aab.js'] + [x for x in (scripts or []) if x != 'aab.js']
+    body = '\n'.join(parts)
+    body = re.sub(r'\s+aria-label="[^"]*\{Name\}[^"]*"', '', body)     # unfilled CMS placeholder labels of the template
+    body = pictures.optimise(norm_assets(body))                        # lighter pictures, sizes, lazy loading (pictures.py)
+    body = perf.first_picture(body)
+    image = og_image or f'{DOMAIN}/images/aab/og-image.jpg'
+    later = '\n'.join([x for x in [seo.head(url, title, full_title, clean_desc(desc), image, og_type)] if x] + list(head_extra or []))
+    head = HEAD.format(wf_page=wf_page, title=html.escape(full_title, quote=True), desc=html.escape(clean_desc(desc), quote=True),
+                       og_image=image, og_type=og_type, canonical=DOMAIN + (url if url != '/' else '/'),
+                       first=perf.head_links(body), later=later)
+    doc = head + body + '\n' + FOOT.format(scripts=perf.scripts(CHUNKS[chunk], own))
+    doc = with_fingerprints(norm_assets(doc))
     doc = doc.replace(ASSET, '../' * depth)
     path = f'{OUT}/{rel}'
     os.makedirs(os.path.dirname(path), exist_ok=True)

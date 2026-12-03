@@ -1,0 +1,13 @@
+# Not part of the site (see README.md): the template's demo pages, the generator, the scrape of the old site.
+_template
+_build
+source-site
+README.md
+.vscode
+Claude outputs
+
+# The template's films: the home page plays videos/aab-hero.mp4, a lighter copy of the first one.
+videos/69b2a15200bc2cb1d23eaf5e_13976706_1920_1080_30fps-1_mp4.mp4
+videos/69b2a15200bc2cb1d23eaf5e_13976706_1920_1080_30fps-1_webm.webm
+videos/69b2a15200bc2cb1d23eb100_About-two-banner-video_mp4.mp4
+videos/69b2a15200bc2cb1d23eb100_About-two-banner-video_webm.webm

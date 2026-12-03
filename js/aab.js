@@ -54,3 +54,76 @@
     window.setInterval(later, 400);
     later();
 })();
+
+/* About, the dark band "We are the leader ...": its background picture is far down the page, so it is fetched when
+   the band comes near the screen (css/aab.css shows the picture once the band carries .aab-seen). */
+(function () {
+    var bands = document.querySelectorAll('.fda-expertise-v2');
+    if (!bands.length) return;
+
+    if (!('IntersectionObserver' in window)) {
+        for (var i = 0; i < bands.length; i++) bands[i].classList.add('aab-seen');
+        return;
+    }
+    var watch = new IntersectionObserver(
+        function (entries) {
+            for (var i = 0; i < entries.length; i++) {
+                if (entries[i].isIntersecting) {
+                    entries[i].target.classList.add('aab-seen');
+                    watch.unobserve(entries[i].target);
+                }
+            }
+        },
+        { rootMargin: '1000px 0px' }
+    );
+    for (var k = 0; k < bands.length; k++) watch.observe(bands[k]);
+})();
+
+/* Contact form: there is no server behind it yet, so the message is handed to the visitor's mail program, composed
+   here (subject and text) for the address the form carries in data-aab-mail.  When the form gets a real handler
+   (build_contact() in _build/pages.py), the form no longer carries that address and this does nothing. */
+(function () {
+    var form = document.querySelector('form[data-aab-mail]');
+    if (!form) return;
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var fields = form.querySelectorAll('input[name], textarea[name]');
+        var subject = '';
+        var lines = [];
+        for (var i = 0; i < fields.length; i++) {
+            var field = fields[i];
+            if (field.type === 'submit' || !field.value) continue;
+            if (field.name === 'Subject') subject = field.value;
+            else if (field.tagName === 'TEXTAREA') lines.push('', field.value);
+            else lines.push(field.name + ': ' + field.value);
+        }
+        var mail = 'mailto:' + form.getAttribute('data-aab-mail');
+        window.open(mail + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\r\n')), '_self');
+    });
+})();
+
+/* Home, hero film: the page starts with the film's still picture (css/aab.css).  The film itself (1.8 MB) is fetched
+   once the page has finished loading, and only on screens from 768px up - not on phones, not for visitors who ask
+   their browser for less data or less motion. */
+(function () {
+    var film = document.querySelector('video[data-aab-src]');
+    if (!film) return;
+
+    var started = false;
+
+    function start() {
+        if (started) return;
+        started = true;
+        var net = navigator.connection || {};
+        if (!window.matchMedia('(min-width: 768px)').matches) return;
+        if (net.saveData || /(^|-)2g$/.test(net.effectiveType || '')) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        film.src = film.getAttribute('data-aab-src');
+        var playing = film.play();
+        if (playing && playing.catch) playing.catch(function () {});
+    }
+
+    if (document.readyState === 'complete') window.setTimeout(start, 0);
+    else window.addEventListener('load', function () { window.setTimeout(start, 0); });
+})();

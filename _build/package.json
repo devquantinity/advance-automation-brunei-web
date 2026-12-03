@@ -4,6 +4,8 @@
     "type": "module",
     "description": "Formatter used by build.py (same settings as webformatter.com/html)",
     "dependencies": {
-        "prettier": "3.3.3"
+        "csso": "5.0.5",
+        "prettier": "3.3.3",
+        "purgecss": "7.0.2"
     }
 }

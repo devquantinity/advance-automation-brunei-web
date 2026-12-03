@@ -1,0 +1,22 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "redirects": [
+        {"source": "/(.*)", "has": [{"type": "host", "value": "www.advanceautomationbrunei.com"}], "destination": "https://advanceautomationbrunei.com/$1", "permanent": true},
+        {"source": "/(.*)", "has": [{"type": "host", "value": "site.advanceautomationbrunei.com"}], "destination": "https://advanceautomationbrunei.com/$1", "permanent": true},
+        {"source": "/(.*)", "has": [{"type": "host", "value": "www.site.advanceautomationbrunei.com"}], "destination": "https://advanceautomationbrunei.com/$1", "permanent": true},
+        {"source": "/:copy(site|index\\.php)?/:colour(orange|yellow|blue|green|bright-red|bronze-green|cobalt-blue|dark-yellow)", "destination": "/", "permanent": true},
+        {"source": "/:copy(site|index\\.php)?/component/:rest*", "destination": "/", "permanent": true},
+        {"source": "/:copy(site|index\\.php)?/:path*/itemlist/:rest*", "destination": "/:path*", "permanent": true},
+        {"source": "/:copy(site|index\\.php)", "destination": "/", "permanent": true},
+        {"source": "/:copy(site|index\\.php)/:path*", "destination": "/:path*", "permanent": true}
+    ],
+    "headers": [
+        {"source": "/(.*)", "headers": [{"key": "X-Content-Type-Options", "value": "nosniff"}, {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"}, {"key": "X-Frame-Options", "value": "SAMEORIGIN"}]},
+        {"source": "/(css|js|fonts)/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]},
+        {"source": "/images/webp/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]},
+        {"source": "/images/([0-9a-f]{24}_.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]},
+        {"source": "/(images|videos)/(.*)", "has": [{"type": "query", "key": "v"}], "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}
+    ]
+}

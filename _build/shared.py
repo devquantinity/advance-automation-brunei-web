@@ -128,7 +128,7 @@ def footer(active=None):
     f = sec('contact.html', 'section.fda-footer')
     logo = f.select_one('.fda-footer-logo a'); logo['href'] = '/'
     img_set(logo.select_one('img'), LOGO_FULL[0], alt=COMPANY, width=LOGO_FULL[1], height=LOGO_FULL[2])
-    set_text(f.select_one('.fda-discernibale-text div'), COMPANY)
+    f.select_one('.fda-footer-logo .fda-discernibale-text').decompose()      # the logo's description already names the link
     set_text(f.select_one('.fda-footer-top-center-left > .fda-text-style-h3'), MOTTO)
     set_button(f.select_one('.fda-footer-top-center-left > a.fda-button-main'), CTA_LABEL, '/contact')
     # link column = main menu
