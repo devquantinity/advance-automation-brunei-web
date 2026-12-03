@@ -113,7 +113,8 @@ python3 _build/build.py
 - `vercel.json`: addresses without a trailing slash or `.html`; the old site's leftover addresses that Google still
   lists (`/site/…`, `/index.php/…`, `…/itemlist/…`, the colour pages, `/component/…`) lead to the matching page; a
   visit to `www.` or `site.` leads to `advanceautomationbrunei.com`. For the last one those host names must be added
-  to the Vercel project as domains.
+  to the Vercel project as domains. `/webmail` and `/cpanel` lead to `webmail.` and `cpanel.advanceautomationbrunei.com`
+  on the mail server, where those addresses used to be answered.
 - Links and canonical tags use the live site's addresses (`/about-us`, no trailing slash).
 - `404.html` is picked up automatically by Vercel, Netlify or GitHub Pages; on Apache add
   `ErrorDocument 404 /404.html` to `.htaccess`.

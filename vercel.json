@@ -3,6 +3,10 @@
     "cleanUrls": true,
     "trailingSlash": false,
     "redirects": [
+        {"source": "/webmail", "destination": "https://webmail.advanceautomationbrunei.com/", "permanent": false},
+        {"source": "/webmail/:rest*", "destination": "https://webmail.advanceautomationbrunei.com/", "permanent": false},
+        {"source": "/cpanel", "destination": "https://cpanel.advanceautomationbrunei.com/", "permanent": false},
+        {"source": "/cpanel/:rest*", "destination": "https://cpanel.advanceautomationbrunei.com/", "permanent": false},
         {"source": "/(.*)", "has": [{"type": "host", "value": "www.advanceautomationbrunei.com"}], "destination": "https://advanceautomationbrunei.com/$1", "permanent": true},
         {"source": "/(.*)", "has": [{"type": "host", "value": "site.advanceautomationbrunei.com"}], "destination": "https://advanceautomationbrunei.com/$1", "permanent": true},
         {"source": "/(.*)", "has": [{"type": "host", "value": "www.site.advanceautomationbrunei.com"}], "destination": "https://advanceautomationbrunei.com/$1", "permanent": true},
